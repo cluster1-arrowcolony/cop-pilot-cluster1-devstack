@@ -41,7 +41,7 @@ up() {
 	# Recreate so env changes always take effect.
 	docker rm -f "$NAME" >/dev/null 2>&1 || true
 	info "starting $DOCKER_RECONCILER_IMAGE as $EXECUTOR_NAME"
-	quiet docker run -d --name "$NAME" --restart unless-stopped \
+	quiet docker run -d --name "$NAME" --restart "$DEVSTACK_RESTART" \
 		--network "$DOCKER_NETWORK" \
 		-v /var/run/docker.sock:/var/run/docker.sock \
 		--env-file "$envfile" \

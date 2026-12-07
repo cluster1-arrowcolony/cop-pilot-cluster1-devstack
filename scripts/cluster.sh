@@ -57,6 +57,11 @@ up() {
 			${cache[@]+"${cache[@]}"} \
 			--wait
 	fi
+	# k3d always creates its nodes with --restart unless-stopped.
+	local nodes
+	nodes="$(docker ps -aq --filter "label=k3d.cluster=$CLUSTER_NAME")"
+	# shellcheck disable=SC2086
+	[[ -z "$nodes" ]] || quiet docker update --restart "$DEVSTACK_RESTART" $nodes
 	k3d kubeconfig get "$CLUSTER_NAME" >"$KUBECONFIG"
 	chmod 600 "$KUBECONFIG"
 	# Same cluster, addressed from containers on the k3d network (CRIDGE, reconciler).

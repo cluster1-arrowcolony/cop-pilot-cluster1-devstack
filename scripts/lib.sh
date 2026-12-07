@@ -17,7 +17,7 @@ export PATH="$BIN:$PATH"
 # here, values already set in the environment (e.g. "make up OPENSLICE=local") win over both.
 SETTINGS=(CLUSTER_NAME OPENSLICE COLONY_NAME LOCATION_NAME COLONIES_HOST_PORT API_HOST_PORT
 	OPENSLICE_URL OPENSLICE_HOST_PORT OPENSLICE_BIND
-	KOLONY_SRC KOLONY_GIT KOLONY_REF IMAGE_CACHE CRIDGE_RESOURCES ARGOCD ARGOCD_REPOS ARGOCD_POD_CAPABILITIES ARGOCD_POD_DEVICES ARGOCD_POD_HOST_ACCESS
+	KOLONY_SRC KOLONY_GIT KOLONY_REF IMAGE_CACHE DEVSTACK_RESTART CRIDGE_RESOURCES ARGOCD ARGOCD_REPOS ARGOCD_POD_CAPABILITIES ARGOCD_POD_DEVICES ARGOCD_POD_HOST_ACCESS
 	OSL_ICE_URL OSL_ICE_TRANSPORT OSL_ICE_BROKER OSL_ICE_ZITI_IDENTITY OSL_ICE_ZITI_SERVICE OSL_ICE_SSH OSL_ICE_SSH_KEY OSL_ICE_SSH_KNOWN_HOSTS
 	OSL_BROKER_USER OSL_BROKER_PASSWORD OSL_USER OSL_PASSWORD)
 # NAME=value pairs rather than an associative array, which macOS's bash 3.2 lacks.
@@ -46,6 +46,7 @@ unset _v _kv _env_override
 : "${API_HOST_PORT:=6550}"         # Kubernetes API on the host
 : "${KOLONY_SRC:=}"                # local Kolony checkout; empty means clone KOLONY_GIT@KOLONY_REF
 : "${IMAGE_CACHE:=on}"             # on | off: registry caches that survive 'make down' (cache.sh)
+: "${DEVSTACK_RESTART:=unless-stopped}" # unless-stopped | no: whether Docker restarts the stack at boot
 : "${CRIDGE_RESOURCES:=}"          # your operator's resources CRIDGE may also create (cridge-access.sh)
 : "${ARGOCD:=off}"                 # on | off: Argo CD for OpenSlice orders, OPENSLICE=local only (argocd.sh)
 : "${ARGOCD_REPOS:=}"              # the chart repositories orders may deploy from through Argo CD
@@ -103,6 +104,12 @@ if openslice_url_is_ip; then
 	: "${OPENSLICE_BIND:=$OPENSLICE_HOSTNAME}"
 fi
 : "${OPENSLICE_BIND:=127.0.0.1}"
+
+# Docker's restart policy for the k3d node, the reconciler and the image caches. unless-stopped
+# brings back whatever was running when Docker restarts, at boot too; with no, the stack stays
+# down until the next 'make up'.
+[[ "$DEVSTACK_RESTART" == unless-stopped || "$DEVSTACK_RESTART" == no ]] ||
+	die "DEVSTACK_RESTART must be unless-stopped or no (got '$DEVSTACK_RESTART')"
 
 need() {
 	local tool

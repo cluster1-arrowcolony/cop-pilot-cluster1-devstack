@@ -391,6 +391,12 @@ The cluster pulls its images through pull-through caches, one container per regi
 back to the registry itself when one is down. A cluster made before the caches existed keeps
 pulling directly until it is recreated. Set `IMAGE_CACHE=off` to do without them.
 
+The k3d node, the reconciler and the caches run with Docker's `unless-stopped` restart policy,
+so the stack comes back after a reboot if it was running before. Set `DEVSTACK_RESTART=no` to
+keep it down until the next `make up`; that run applies the setting to the existing containers.
+Stopping the stack (`k3d cluster stop <cluster>` and `docker stop` on the reconciler and caches)
+also keeps it down, under either setting, until it is started again.
+
 Kolony is built from source so it always matches the ColonyOS version. `KOLONY_GIT` and
 `KOLONY_REF` select the source, or set `KOLONY_SRC` to a local checkout. The devstack needs these
 Kolony changes, which are not in upstream `main` yet, so it builds a commit of the `devstack`

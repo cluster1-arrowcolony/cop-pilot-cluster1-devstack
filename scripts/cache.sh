@@ -29,7 +29,7 @@ up() {
 		if [[ "$(docker inspect -f '{{index .Config.Labels "devstack.cache"}}' "$n" 2>/dev/null)" != "$config" ]]; then
 			docker rm -f "$n" >/dev/null 2>&1 || true
 			# TTL 0 keeps cached images until 'make clean' instead of the default of a week.
-			quiet docker run -d --name "$n" --restart unless-stopped \
+			quiet docker run -d --name "$n" --restart "$DEVSTACK_RESTART" \
 				--label "devstack.cache=$config" \
 				-v "$n:/var/lib/registry" \
 				-e REGISTRY_PROXY_REMOTEURL="$url" \
@@ -37,6 +37,8 @@ up() {
 				-e REGISTRY_LOG_LEVEL=warn \
 				"$REGISTRY_IMAGE"
 		fi
+		# Caches made with another DEVSTACK_RESTART keep their container, so set it here.
+		quiet docker update --restart "$DEVSTACK_RESTART" "$n"
 		quiet docker start "$n"
 	done <<<"$CACHES"
 	ok "image caches running for $(echo "$CACHES" | cut -d' ' -f1 | tr '\n' ' ')"
