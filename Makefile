@@ -3,7 +3,7 @@
 
 SCRIPTS := scripts
 
-.PHONY: help tools checksums up down test lint status clean colonies kolony reconciler openslice retarget peering-check ziti-enroll
+.PHONY: help tools checksums up stop start down test lint status clean colonies kolony reconciler openslice retarget peering-check ziti-enroll
 
 help: ## Show targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -54,6 +54,13 @@ retarget: ## Clone an OpenSlice RFSS for this cluster: make retarget SPEC="<RFSS
 
 status: ## Show what is running and how to reach it
 	@$(SCRIPTS)/status.sh
+
+stop: ## Stop the cluster, reconcilers, executors and image caches; keeps everything
+	@$(SCRIPTS)/cluster.sh stop
+
+start: ## Start what make stop stopped, without redeploying
+	@$(SCRIPTS)/cluster.sh start
+	@echo; $(SCRIPTS)/status.sh
 
 down: ## Delete the cluster and containers; keeps identities and tools
 	@$(SCRIPTS)/openslice.sh down

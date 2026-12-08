@@ -8,6 +8,7 @@
 #   cache.sh up                  start the caches (IMAGE_CACHE=on)
 #   cache.sh registries <file>   write the k3s registries config that points to them
 #   cache.sh connect <network>   attach the caches to a cluster's Docker network
+#   cache.sh stop | start        stop or start the caches, keeping them ('make stop', 'make start')
 #   cache.sh down                remove the caches and their volumes ('make clean')
 source "$(dirname "$0")/lib.sh"
 need docker
@@ -65,6 +66,25 @@ connect() {
 	done <<<"$CACHES"
 }
 
+stop() {
+	local registry url n
+	while read -r registry url; do
+		n="$(name "$registry")"
+		docker stop "$n" >/dev/null 2>&1 || true
+	done <<<"$CACHES"
+}
+
+start() {
+	local registry url n
+	while read -r registry url; do
+		n="$(name "$registry")"
+		# A cache that does not exist yet is made by 'make up'; k3s pulls directly meanwhile.
+		if docker inspect "$n" >/dev/null 2>&1; then
+			quiet docker start "$n"
+		fi
+	done <<<"$CACHES"
+}
+
 down() {
 	local registry url n
 	while read -r registry url; do
@@ -78,6 +98,8 @@ case "${1:-up}" in
 up) up ;;
 registries) registries "$2" ;;
 connect) connect "$2" ;;
+stop) stop ;;
+start) start ;;
 down) down ;;
-*) die "usage: cache.sh up|registries <file>|connect <network>|down" ;;
+*) die "usage: cache.sh up|registries <file>|connect <network>|stop|start|down" ;;
 esac

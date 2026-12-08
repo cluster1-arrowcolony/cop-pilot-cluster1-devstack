@@ -8,7 +8,7 @@ if ! k3d cluster list "$CLUSTER_NAME" >/dev/null 2>&1; then
 	exit 0
 fi
 if ! kubectl get --raw /readyz >/dev/null 2>&1; then
-	echo "          stopped or not reachable; run 'make up'"
+	echo "          stopped or not reachable; run 'make start', or 'make up' to redeploy"
 	exit 0
 fi
 echo "k8s API   https://127.0.0.1:$API_HOST_PORT   export KUBECONFIG=$KUBECONFIG"

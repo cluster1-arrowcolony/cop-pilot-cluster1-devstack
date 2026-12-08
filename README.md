@@ -52,6 +52,10 @@ such as a local OpenSlice's catalog. It keeps your keys, so the next `make up` c
 same colony. It also keeps the image caches (see below), so the new cluster does not download its
 images again. `make clean` removes everything, including keys, tools and the caches.
 
+To pause the stack instead, `make stop` stops the cluster, the reconcilers, the executors they
+started and, when no other devstack runs, the image caches. Nothing is deleted, and `make start`
+brings back what was running. A stopped stack stays down after a reboot.
+
 ## OpenSlice modes
 
 Set `OPENSLICE` in `devstack.env`, or on the command line: `make up OPENSLICE=local`.
@@ -375,6 +379,7 @@ make reconciler LOCATION=cloud && scripts/test-burst-capacity.sh
 | `make ziti-enroll JWT=...` | enroll an OpenZiti identity for `OSL_ICE_TRANSPORT=ziti` |
 | `make peering-check` | check that a peer can log in and read the catalog at `OPENSLICE_URL` |
 | `make checksums` | update `checksums.txt` after changing a tool version |
+| `make stop` / `make start` | stop the stack, keeping everything / start it again as it was |
 | `make down` / `make clean` | remove the stack / also remove keys, tools and image caches |
 
 ## Configuration
@@ -394,8 +399,7 @@ pulling directly until it is recreated. Set `IMAGE_CACHE=off` to do without them
 The k3d node, the reconciler and the caches run with Docker's `unless-stopped` restart policy,
 so the stack comes back after a reboot if it was running before. Set `DEVSTACK_RESTART=no` to
 keep it down until the next `make up`; that run applies the setting to the existing containers.
-Stopping the stack (`k3d cluster stop <cluster>` and `docker stop` on the reconciler and caches)
-also keeps it down, under either setting, until it is started again.
+A stack stopped with `make stop` stays down under either setting.
 
 Kolony is built from source so it always matches the ColonyOS version. `KOLONY_GIT` and
 `KOLONY_REF` select the source, or set `KOLONY_SRC` to a local checkout. The devstack needs these
