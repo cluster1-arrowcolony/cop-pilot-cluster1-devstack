@@ -353,18 +353,24 @@ make retarget SPEC="ColonyOS Blueprint Reconciler RFSS"
 characteristics as files, applied with the helpers in `scripts/osl.sh` (bundles with
 characteristics, LCM rules, inventory PATCHes, modify orders), to use as patterns for your own;
 `catalog/README.md` has the conventions and the entries.
-`scripts/test-scaling-policy.sh` orders the scaling-policy entry
-against the running OpenSlice and checks what day-2 changes do (about ten minutes), and
-`scripts/test-scale-on-queue.sh` closes its scaling loop with queued processes as the demand
-(about nine minutes), and `scripts/test-burst-capacity.sh` takes the loop past the cap with a
-burst bundle ordered by a rule at a second location (about twelve minutes; needs
-`make reconciler LOCATION=cloud` first):
+`make test-catalogue` runs their tests against the running OpenSlice, about half an hour in
+all, and reports which passed:
+
+- `scaling-policy` orders the scaling-policy entry and checks what day-2 changes do (about ten
+  minutes);
+- `scale-on-queue` closes its scaling loop with queued processes as the demand (about nine
+  minutes);
+- `burst-capacity` takes the loop past the cap with a burst bundle ordered by a rule at a second
+  location (about twelve minutes). If no reconciler runs for that location (`BURST_LOCATION`,
+  default `cloud`), the target starts one for the run.
 
 ```sh
-scripts/test-scaling-policy.sh     # OPENSLICE=local; for another OpenSlice set OSL_URL, OSL_USER, OSL_PASSWORD
-scripts/test-scale-on-queue.sh
-make reconciler LOCATION=cloud && scripts/test-burst-capacity.sh
+make test-catalogue                         # OPENSLICE=local; for another OpenSlice set OSL_URL, OSL_USER, OSL_PASSWORD
+make test-catalogue ONLY=scale-on-queue     # one or more of them
 ```
+
+Each test is also a script of its own (`scripts/test-<name>.sh`), whose header lists its
+settings, such as `KEEP=1` to leave what it ordered in place.
 
 ## Commands
 
@@ -372,6 +378,7 @@ make reconciler LOCATION=cloud && scripts/test-burst-capacity.sh
 |---|---|
 | `make up` | create or update everything (idempotent) |
 | `make test` | end-to-end tests; adds the OpenSlice order test when `OPENSLICE` is set |
+| `make test-catalogue` | tests of the `catalog/` entries against OpenSlice, about half an hour |
 | `make status` | what runs where, and the registered executors |
 | `make kolony` | rebuild and redeploy Kolony after changing its source |
 | `make colonies`, `make reconciler`, `make openslice` | redeploy one part; `make reconciler LOCATION=cloud` adds a reconciler for a second location |

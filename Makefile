@@ -3,7 +3,7 @@
 
 SCRIPTS := scripts
 
-.PHONY: help tools checksums up stop start down test lint status clean colonies kolony reconciler openslice retarget peering-check ziti-enroll
+.PHONY: help tools checksums up stop start down test test-catalogue lint status clean colonies kolony reconciler openslice retarget peering-check ziti-enroll
 
 help: ## Show targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -37,6 +37,9 @@ openslice: ## Bring up or connect OpenSlice according to OPENSLICE
 test: ## End-to-end tests of the running devstack (and of OpenSlice when enabled)
 	@$(SCRIPTS)/test.sh
 	@$(SCRIPTS)/openslice.sh test
+
+test-catalogue: ## Tests of the catalog/ entries against OpenSlice, ~30 min; ONLY="<test>..." picks some
+	@$(SCRIPTS)/test-catalogue.sh $(ONLY)
 
 peering-check: ## Check that a peer (HypO through SIF) can log in and read the catalog at OPENSLICE_URL
 	@$(SCRIPTS)/peering-check.sh
