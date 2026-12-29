@@ -1,4 +1,5 @@
-# Kinds handled by the docker-reconciler. They must exist before any Blueprint of that kind.
+# Kinds handled by the docker-reconciler, and CellDeployment, which is handled by a styrops-executor
+# at the site (github.com/styrops). They must exist before any Blueprint of that kind.
 # Definitions are colony-wide in ColonyOS; the namespace only matters to Kubernetes.
 apiVersion: colony.colonyos.io/v1
 kind: BlueprintDefinition
@@ -27,5 +28,20 @@ spec:
     plural: dockerdeployments
   handler:
     executorType: docker-reconciler
+    functionName: reconcile
+    reconcileInterval: 60
+---
+apiVersion: colony.colonyos.io/v1
+kind: BlueprintDefinition
+metadata:
+  name: cell-deployment
+  namespace: kolony
+spec:
+  kind: CellDeployment
+  names:
+    singular: celldeployment
+    plural: celldeployments
+  handler:
+    executorType: styrops-executor
     functionName: reconcile
     reconcileInterval: 60
