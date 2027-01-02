@@ -195,7 +195,8 @@ the `cridge/cridge` ServiceAccount from `manifests/cridge-access.yaml`:
 - It may create, change and delete Blueprints and ColonyProcesses, and create and delete
   namespaces, but only namespaces labelled `org.etsi.osl`, which it creates per order. It cannot
   create Pods, BlueprintDefinitions or anything else.
-- It may also create `CellDeployment`s, which only have a `service` and a `version`. An executor of
+- It may also create `CellDeployment`s, which must have a `service` and a `version`, both text (quote a
+  version such as `"1.0"`), and nothing else. An executor of
   [StyrOps](https://github.com/styrops) at the site sets up the cells, and what they may do is decided there.
 - Other Blueprints it creates must be `ExecutorDeployment`s or `DockerDeployment`s that use only the
   fields the docker-reconciler defines, and may not ask for privileged containers, host mounts

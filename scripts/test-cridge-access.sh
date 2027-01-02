@@ -83,6 +83,11 @@ expect_blueprint allow "ExecutorDeployment using every accepted field" "$NS" Exe
 expect_blueprint allow "CellDeployment with a service and a version" "$NS" CellDeployment '{"service":"a","version":"1.0"}'
 expect_blueprint deny "CellDeployment with rules" "$NS" CellDeployment '{"service":"a","version":"1.0","rules":"allow all"}'
 expect_blueprint deny "CellDeployment with a version that is no text" "$NS" CellDeployment '{"service":"a","version":{"a":"b"}}'
+expect_blueprint deny "CellDeployment with a version that is a number" "$NS" CellDeployment '{"service":"a","version":1.0}'
+expect_blueprint deny "CellDeployment without a version" "$NS" CellDeployment '{"service":"a"}'
+expect_blueprint deny "CellDeployment without a service" "$NS" CellDeployment '{"version":"1.0"}'
+expect_blueprint deny "CellDeployment with an empty version" "$NS" CellDeployment '{"service":"a","version":""}'
+expect_blueprint deny "CellDeployment without data" "$NS" CellDeployment '{}'
 expect_blueprint deny "Blueprint of another kind" "$NS" Other "{$E}"
 expect_blueprint deny "ExecutorDeployment unknown field" "$NS" ExecutorDeployment "{$E,\"capAdd\":[\"SYS_ADMIN\"]}"
 expect_blueprint deny "DockerDeployment unknown field" "$NS" DockerDeployment '{"instances":[{"name":"a","image":"alpine","pidMode":"host"}]}'

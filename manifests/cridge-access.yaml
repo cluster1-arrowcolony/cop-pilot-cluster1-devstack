@@ -159,8 +159,12 @@ spec:
     # A CellDeployment names a service and a version. What they may do is decided at the site.
     - expression: >-
         object.spec.kind != 'CellDeployment' ||
-        variables.data.all(k, k in ['service', 'version'] && type(variables.data[k]) == string)
-      message: CellDeployment data may only have a service and a version
+        (variables.data.all(k, k in ['service', 'version']) &&
+        ['service', 'version'].all(k, k in variables.data &&
+          type(variables.data[k]) == string && variables.data[k] != ''))
+      message: >-
+        CellDeployment data must have a service and a version, both text (quote a version such as
+        "1.0"), and nothing else
     # The fields of both kinds in one list. The reconciler ignores the other kind's fields, and
     # the rules below check both shapes whatever the kind.
     - expression: >-

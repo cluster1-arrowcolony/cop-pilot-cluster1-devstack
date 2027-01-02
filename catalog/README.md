@@ -72,7 +72,11 @@ Conventions:
   at its last value instead of dropping, so the field cannot carry an alarm until the Blueprint
   status has a failure field (`osl_cr_rfss` accepts `_CR_CHECKVAL_ALARM=<value>` as an extra
   argument for that day). Meanwhile a frozen `status.currentData.lastUpdated` next to a moving
-  `status.lastSyncTime` is the sign of a part in trouble.
+  `status.lastSyncTime` is the sign of a part in trouble. For a CellDeployment use
+  `status.currentData.phase` with `Ready`, again not `status.synced`, which is true even at a site
+  without a styrops-executor. The executor reports `Working` while an agent is at it, then `Ready`
+  or `Failed`, so `_CR_CHECKVAL_ALARM=Failed` can carry an alarm here. These values come from the
+  executor's own documentation; no entry here has been tested with cells yet.
 - `*.rule.java`: the body of an LCM rule's `exec()`; OpenSlice wraps it in a class that extends
   `LcmBaseExecutor`, so only its helper methods and `java.lang` are available unqualified.
 - Specs are created through `scripts/osl.sh` helpers, never by hand in a portal, so that every

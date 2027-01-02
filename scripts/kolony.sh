@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build Kolony from source, load it into the cluster, and install it with default credentials.
 source "$(dirname "$0")/lib.sh"
-need docker k3d kubectl helm git
+need docker k3d kubectl helm git jq
 
 # Kolony's own namespace, which holds the BlueprintDefinitions, has the full credentials under
 # the name Kolony looks for in every namespace. Other namespaces fall back to a Secret without
