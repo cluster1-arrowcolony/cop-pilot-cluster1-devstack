@@ -100,5 +100,5 @@ quiet helm upgrade --install kolony "$src/helm/kolony" --namespace kolony \
 quiet kubectl apply -f "$ROOT/manifests/blueprint-definitions.yaml"
 # shellcheck disable=SC2016 # expanded by the inner bash
 retry 90 "BlueprintDefinitions to register in ColonyOS" \
-	bash -c '[[ "$(kubectl -n kolony get blueprintdefinitions -o jsonpath="{.items[*].status.registered}")" == "true true" ]]'
+	bash -c 'kubectl -n kolony get blueprintdefinitions -o json | jq -e ".items | length > 0 and all(.status.registered)" >/dev/null'
 ok "Kolony $rev running; BlueprintDefinitions registered"

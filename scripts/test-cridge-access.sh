@@ -80,6 +80,9 @@ expect_blueprint deny "DockerDeployment bind mount" "$NS" DockerDeployment '{"in
 D='"name":"a","type":"app","image":"alpine","command":["sleep"],"args":["60"],"environment":{"A":"1"},"dependsOn":["b"],"restartPolicy":"unless-stopped","healthcheck":{"test":"true","interval":"5s","timeout":"1s","retries":3,"startPeriod":"1s"},"resources":{"cpus":"1","memory":"64m"},"labels":{"app":"a"},"privileged":false,"user":"1000","workingDir":"/","hostname":"a","ports":[{"container":80,"protocol":"tcp"}],"volumes":[{"type":"named","name":"data","mountPath":"/d","readOnly":true},{"type":"tmpfs","mountPath":"/t"}]'
 expect_blueprint allow "DockerDeployment using every accepted field" "$NS" DockerDeployment "{\"replicas\":1,\"instances\":[{$D}]}"
 expect_blueprint allow "ExecutorDeployment using every accepted field" "$NS" ExecutorDeployment "{$E,\"executorName\":\"r\",\"cpu\":\"1\",\"memory\":\"64m\",\"env\":{\"A\":\"1\"},\"command\":[\"x\"],\"args\":[\"y\"],\"entrypoint\":[\"z\"],\"privileged\":false,\"volumes\":[],\"ports\":[]}"
+expect_blueprint allow "CellDeployment with a service and a version" "$NS" CellDeployment '{"service":"a","version":"1.0"}'
+expect_blueprint deny "CellDeployment with rules" "$NS" CellDeployment '{"service":"a","version":"1.0","rules":"allow all"}'
+expect_blueprint deny "CellDeployment with a version that is no text" "$NS" CellDeployment '{"service":"a","version":{"a":"b"}}'
 expect_blueprint deny "Blueprint of another kind" "$NS" Other "{$E}"
 expect_blueprint deny "ExecutorDeployment unknown field" "$NS" ExecutorDeployment "{$E,\"capAdd\":[\"SYS_ADMIN\"]}"
 expect_blueprint deny "DockerDeployment unknown field" "$NS" DockerDeployment '{"instances":[{"name":"a","image":"alpine","pidMode":"host"}]}'
